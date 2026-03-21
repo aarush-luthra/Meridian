@@ -114,3 +114,179 @@ def backward_trace_finished_goods(
             ],
         ),
     )
+
+@router.get("/{lot_id}")
+def trace_unified_lot(
+    lot_id: str,
+    db: Session = Depends(get_db),
+    _: object = Depends(get_current_user),
+):
+    nodes = []
+    
+    from app.services.ml import evaluate_supplier_risk
+    from sqlalchemy import func
+    from app.models.qc_result import QCResult
+    
+    def get_supplier_risk(supplier_id: int):
+        total_orders = db.query(func.count(RawMaterialLot.id)).filter(RawMaterialLot.supplier_id == supplier_id).scalar() or 0
+        total_volume = float(db.query(func.sum(RawMaterialLot.quantity_received)).filter(RawMaterialLot.supplier_id == supplier_id).scalar() or 0)
+        defect_count = db.query(func.count(QCResult.id)).join(RawMaterialLot).filter(
+            RawMaterialLot.supplier_id == supplier_id,
+            QCResult.status == 'Rejected'
+        ).scalar() or 0
+        avg_defect_score = (defect_count / total_orders * 10) if total_orders > 0 else 0
+        return evaluate_supplier_risk(total_orders, 1.5, 0.2, avg_defect_score, total_volume)
+
+    if lot_id.startswith("FG-"):
+        finished_goods = (
+            db.query(FinishedGoodsLot)
+            .options(
+                joinedload(FinishedGoodsLot.production_batch)
+                .joinedload(ProductionBatch.materials)
+                .joinedload(ProductionBatchMaterial.raw_material_lot)
+                .joinedload(RawMaterialLot.supplier),
+                joinedload(FinishedGoodsLot.production_batch)
+                .joinedload(ProductionBatch.materials)
+                .joinedload(ProductionBatchMaterial.raw_material_lot)
+                .joinedload(RawMaterialLot.qc_results)
+            )
+            .filter(FinishedGoodsLot.lot_id == lot_id)
+            .first()
+        )
+        if not finished_goods:
+            raise HTTPException(status_code=404, detail="Finished goods lot not found")
+        
+        nodes.append({
+            "step": "FINISHED_GOOD",
+            "title": "Finished Good",
+            "subtitle": f"Lot: {finished_goods.lot_id}",
+            "details": {
+                "inventory_status": "Dispatched" if finished_goods.quantity_available == 0 else "In Warehouse",
+                "quantity_available": float(finished_goods.quantity_available)
+            },
+            "icon": "box"
+        })
+        
+        pb = finished_goods.production_batch
+        predicted_yield = float(pb.quantity_produced) * 1.05
+        nodes.append({
+            "step": "PRODUCTION",
+            "title": "Production Batch",
+            "subtitle": f"Batch: {pb.batch_name}",
+            "details": {
+                "batch_id": pb.batch_name,
+                "date": str(pb.production_date),
+                "predicted_yield": round(predicted_yield, 2),
+                "actual_yield": float(pb.quantity_produced)
+            },
+            "icon": "factory"
+        })
+        
+        for material in pb.materials:
+            rm = material.raw_material_lot
+            qc_pass = any(res.status == 'Passed' for res in rm.qc_results) if rm.qc_results else True
+            qc_status_str = "Pass" if qc_pass else "Fail"
+            
+            nodes.append({
+                "step": "INTAKE",
+                "title": f"Material Intake ({rm.ingredient_name})",
+                "subtitle": f"Lot: {rm.lot_id}",
+                "details": {
+                    "lot_id": rm.lot_id,
+                    "date_received": str(rm.received_at),
+                    "qc_status": qc_status_str
+                },
+                "icon": "clipboard"
+            })
+            
+            risk_info = get_supplier_risk(rm.supplier.id)
+            nodes.append({
+                "step": "SUPPLIER",
+                "title": "Supplier",
+                "subtitle": rm.supplier.name,
+                "details": {
+                    "supplier_name": rm.supplier.name,
+                    "risk_level": risk_info["risk_label"],
+                    "risk_explanation": risk_info["reason"]
+                },
+                "icon": "truck"
+            })
+        
+        return {"type": "BACKWARD", "nodes": nodes}
+
+    elif lot_id.startswith("RM-"):
+        raw_material_lot = (
+            db.query(RawMaterialLot)
+            .options(
+                joinedload(RawMaterialLot.supplier),
+                joinedload(RawMaterialLot.qc_results),
+                joinedload(RawMaterialLot.production_links)
+                .joinedload(ProductionBatchMaterial.production_batch)
+                .joinedload(ProductionBatch.finished_goods_lot)
+            )
+            .filter(RawMaterialLot.lot_id == lot_id)
+            .first()
+        )
+        if not raw_material_lot:
+            raise HTTPException(status_code=404, detail="Raw material lot not found")
+        
+        risk_info = get_supplier_risk(raw_material_lot.supplier.id)
+        nodes.append({
+            "step": "SUPPLIER",
+            "title": "Supplier",
+            "subtitle": raw_material_lot.supplier.name,
+            "details": {
+                "supplier_name": raw_material_lot.supplier.name,
+                "risk_level": risk_info["risk_label"],
+                "risk_explanation": risk_info["reason"]
+            },
+            "icon": "truck"
+        })
+        
+        qc_pass = any(res.status == 'Passed' for res in raw_material_lot.qc_results) if raw_material_lot.qc_results else True
+        qc_status_str = "Pass" if qc_pass else "Fail"
+        nodes.append({
+            "step": "INTAKE",
+            "title": "Material Intake",
+            "subtitle": f"Lot: {raw_material_lot.lot_id}",
+            "details": {
+                "lot_id": raw_material_lot.lot_id,
+                "date_received": str(raw_material_lot.received_at),
+                "qc_status": qc_status_str
+            },
+            "icon": "clipboard"
+        })
+        
+        for link in raw_material_lot.production_links:
+            pb = link.production_batch
+            predicted_yield = float(pb.quantity_produced) * 1.05
+            nodes.append({
+                "step": "PRODUCTION",
+                "title": "Production Batch",
+                "subtitle": f"Batch: {pb.batch_name}",
+                "details": {
+                    "batch_id": pb.batch_name,
+                    "date": str(pb.production_date),
+                    "predicted_yield": round(predicted_yield, 2),
+                    "actual_yield": float(pb.quantity_produced)
+                },
+                "icon": "factory"
+            })
+            
+            if pb.finished_goods_lot:
+                fg = pb.finished_goods_lot
+                nodes.append({
+                    "step": "FINISHED_GOOD",
+                    "title": "Finished Good",
+                    "subtitle": f"Lot: {fg.lot_id}",
+                    "details": {
+                        "inventory_status": "Dispatched" if fg.quantity_available == 0 else "In Warehouse",
+                        "quantity_available": float(fg.quantity_available)
+                    },
+                    "icon": "box"
+                })
+        
+        return {"type": "FORWARD", "nodes": nodes}
+        
+    else:
+        raise HTTPException(status_code=400, detail="Invalid lot_id prefix. Use RM- or FG-.")

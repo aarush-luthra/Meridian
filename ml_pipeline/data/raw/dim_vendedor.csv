@@ -1,0 +1,11 @@
+id_vendedor,nome_vendedor,regiao,canal_venda,meta_mensal,data_admissao
+V001,Vendedor_1,Nordeste,Tele-vendas,33771,2023-09-13
+V002,Vendedor_2,Sudeste,Tele-vendas,106369,2025-04-07
+V003,Vendedor_3,Norte,Direto,67722,2023-02-21
+V004,Vendedor_4,Norte,Direto,91028,2025-09-19
+V005,Vendedor_5,Sudeste,Distribuidor,138907,2023-06-20
+V006,Vendedor_6,Centro-Oeste,Tele-vendas,59915,2024-05-07
+V007,Vendedor_7,Sul,Tele-vendas,79245,2025-07-13
+V008,Vendedor_8,Sudeste,Distribuidor,120666,2024-01-24
+V009,Vendedor_9,Sudeste,Tele-vendas,57455,2023-09-29
+V010,Vendedor_10,Centro-Oeste,E-commerce,39237,2024-03-09

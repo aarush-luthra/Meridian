@@ -1,0 +1,4 @@
+id_filial,nome_filial,cidade,uf,capacidade_t_mensal,tipo_unidade
+E001,Fabrica_Central,São Paulo,SP,500,Produção
+E002,CD_Curitiba,Curitiba,PR,200,Distribuição
+E003,CD_Recife,Recife,PE,180,Distribuição

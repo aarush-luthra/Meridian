@@ -13,6 +13,7 @@ from app.api.routes import (
     raw_material_lots,
     suppliers,
     traceability,
+    intake,
 )
 
 
@@ -29,3 +30,4 @@ api_router.include_router(inventory.router, tags=["inventory"])
 api_router.include_router(analytics.router, tags=["analytics"])
 api_router.include_router(exports.router, tags=["exports"])
 api_router.include_router(traceability.router, prefix="/traceability", tags=["traceability"])
+api_router.include_router(intake.router, prefix="/v1/intake", tags=["intake"])

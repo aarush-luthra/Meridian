@@ -1,4 +1,10 @@
 import { useRef, useState } from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Layout from "./components/Layout";
+import DashboardHome from "./pages/DashboardHome";
+import TraceabilityDashboard from "./components/TraceabilityDashboard";
+import NewGRN from "./components/NewGRN";
 import DataTable from "./components/DataTable";
 import Panel from "./components/Panel";
 import { fetchJson, login } from "./lib/api";
@@ -115,6 +121,12 @@ function Dashboard({ dashboardData, onSignOut }) {
       </section>
 
       <section className="dashboard-grid">
+        {/* Traceability & Intake Section */}
+        <div style={{ gridColumn: '1 / -1', marginBottom: '1rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <TraceabilityDashboard />
+          <NewGRN suppliers={suppliers} />
+        </div>
+
         <Panel
           title="Traceability Backbone"
           subtitle="Core production records available in the current Meridian workspace."
@@ -316,7 +328,95 @@ export default function App() {
   }
 
   if (token && dashboardData) {
-    return <Dashboard dashboardData={dashboardData} onSignOut={handleSignOut} />;
+    return (
+      <Router>
+        <Routes>
+          <Route element={<Layout onSignOut={handleSignOut} />}>
+            <Route path="/" element={<DashboardHome dashboardData={dashboardData} />} />
+            <Route path="/traceability" element={<TraceabilityDashboard />} />
+            <Route path="/intake" element={
+                 <div className="max-w-[70rem] mx-auto p-6 md:p-10 mt-8">
+                    <h2 className="text-3xl font-semibold mb-8 text-white tracking-tight">Material Intake Workflow</h2>
+                    <NewGRN suppliers={dashboardData.suppliers} />
+                 </div>
+            } />
+            <Route path="/suppliers" element={
+                 <div className="p-6 md:p-10 max-w-7xl mx-auto">
+                    <h2 className="text-3xl font-bold tracking-tight mb-2 text-white">Suppliers Registry</h2>
+                    <p className="text-[rgba(242,237,226,0.6)] mb-8">Manage active suppliers and regulatory compliance records.</p>
+                    <DataTable
+                        columns={[
+                          { key: "name", label: "Supplier" },
+                          { key: "ingredient_types_supplied", label: "Ingredient Types" },
+                          { key: "fssai_license_number", label: "FSSAI License" }
+                        ]}
+                        rows={dashboardData.suppliers}
+                        emptyMessage="No suppliers available yet."
+                    />
+                 </div>
+            } />
+            <Route path="/inventory" element={
+                 <div className="p-6 md:p-10 max-w-7xl mx-auto">
+                    <h2 className="text-3xl font-bold tracking-tight mb-2 text-white">FEFO Inventory</h2>
+                    <p className="text-[rgba(242,237,226,0.6)] mb-8">First-Expire-First-Out stock rotation and risk signals.</p>
+                    <DataTable
+                        columns={[
+                          { key: "lot_code", label: "Raw Lot" },
+                          { key: "ingredient_name", label: "Ingredient" },
+                          { key: "received_at", label: "Received", render: (row) => formatDate(row.received_at) },
+                          { key: "storage_location", label: "Storage" }
+                        ]}
+                        rows={dashboardData.lots}
+                        emptyMessage="No raw material lots available yet."
+                    />
+                 </div>
+            } />
+            <Route path="/production" element={
+                 <div className="p-6 md:p-10 max-w-7xl mx-auto">
+                    <h2 className="text-3xl font-bold tracking-tight mb-2 text-white">Production Floor</h2>
+                    <p className="text-[rgba(242,237,226,0.6)] mb-8">Execute batch runs and consume raw material lots.</p>
+                    <DataTable
+                        columns={[
+                          { key: "batch_name", label: "Batch" },
+                          { key: "product_name", label: "Product" },
+                          { key: "production_date", label: "Date", render: (row) => formatDate(row.production_date) },
+                          { key: "quantity_produced", label: "Produced" }
+                        ]}
+                        rows={dashboardData.batches}
+                        emptyMessage="No production batches available yet."
+                    />
+                 </div>
+            } />
+            <Route path="/dispatch" element={
+                 <div className="p-6 md:p-10 max-w-7xl mx-auto">
+                    <h2 className="text-3xl font-bold tracking-tight mb-2 text-white">Dispatch & Shipping</h2>
+                    <p className="text-[rgba(242,237,226,0.6)] mb-8">Record outbound transactions linking Finished Goods to clients.</p>
+                    <DataTable
+                        columns={[
+                          { key: "invoice_number", label: "Invoice" },
+                          { key: "dispatch_date", label: "Date", render: (row) => formatDate(row.dispatch_date) },
+                          { key: "quantity_shipped", label: "Quantity" },
+                          { key: "transporter_details", label: "Transporter" }
+                        ]}
+                        rows={dashboardData.dispatches}
+                        emptyMessage="No dispatches recorded yet."
+                    />
+                 </div>
+            } />
+            <Route path="/forecast" element={
+                 <div className="p-6 md:p-10 max-w-7xl mx-auto">
+                    <h2 className="text-3xl font-bold tracking-tight mb-2 text-white">Demand Forecasting</h2>
+                    <p className="text-[rgba(242,237,226,0.6)] mb-8">Machine Learning projections for inventory planning.</p>
+                    <div className="bg-white/5 border border-white/10 p-12 rounded-xl flex items-center justify-center">
+                        <p className="text-white/60 text-lg">⚠️ Insufficient baseline data to render 90-day forecast. Execute ML Engine Script 6.</p>
+                    </div>
+                 </div>
+            } />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </Router>
+    );
   }
 
   return (

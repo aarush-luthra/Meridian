@@ -1,0 +1,12 @@
+arquivo,descricao
+dim_tempo.csv,Dimensão tempo - 730 dias (2023-2024)
+dim_produto.csv,20 SKUs - catálogo de produtos
+dim_cliente.csv,60 clientes: atacado/varejo/e-commerce/distribuidor
+dim_vendedor.csv,10 vendedores regionais
+dim_fornecedor.csv,8 fornecedores de insumos
+dim_filial.csv,3 filiais: 1 fábrica + 2 CDs
+fato_vendas.csv,~500k transações de venda com valores e custos
+fato_logistica.csv,~100k entregas vinculadas a vendas
+fato_producao.csv,~200k registros de produção
+fato_compras.csv,~50k registros de compras
+fato_estoque.csv,~43.8k snapshots diários de estoque

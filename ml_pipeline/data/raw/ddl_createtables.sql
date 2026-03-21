@@ -1,0 +1,1 @@
+-- Script de criação de tabelas incluído no pacote (DDL simplificado)

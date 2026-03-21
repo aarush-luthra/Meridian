@@ -1,0 +1,9 @@
+id_fornecedor,nome_fornecedor,tipo_produto,pais,prazo_medio_dias,avaliacao
+F001,Fornec_1,Aditivo,Gana,7,7.5
+F002,Fornec_2,Açúcar,Peru,9,7.0
+F003,Fornec_3,Cacau,Holanda,20,9.6
+F004,Fornec_4,Cacau,Peru,4,9.2
+F005,Fornec_5,Cacau,Holanda,18,8.6
+F006,Fornec_6,Aditivo,Holanda,8,9.4
+F007,Fornec_7,Cacau,Holanda,5,9.2
+F008,Fornec_8,Açúcar,Brasil,5,7.1
