@@ -1,100 +1,135 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Truck, Factory, PackageOpen, ClipboardCheck } from 'lucide-react';
-import Panel from "../components/Panel";
-import DataTable from "../components/DataTable";
-
-function formatDate(value) {
-  if (!value) return "-";
-  return new Date(value).toLocaleDateString("en-IN", {
-    day: "2-digit", month: "short", year: "numeric"
-  });
-}
+import { Link } from 'react-router-dom';
 
 export default function DashboardHome({ dashboardData }) {
-  const navigate = useNavigate();
-  if (!dashboardData) return <div className="p-8">Loading Command Center...</div>;
-  const { batches, dispatches, inventory, analytics } = dashboardData;
-
   return (
-    <main className="dashboard-page flex-1 w-full">
-      <header className="dashboard-topbar">
-        <div>
-          <p className="dashboard-kicker">Meridian Dashboard</p>
-          <h1>Command Center</h1>
+    <div className="p-6 md:p-10 max-w-7xl mx-auto text-white" style={{ fontFamily: '"Manrope", sans-serif' }}>
+      
+      {/* Step 1: Header and Quick Actions */}
+      <div className="mb-10">
+        <h1 className="text-3xl font-bold tracking-tight mb-6">Factory Overview</h1>
+        
+        <div className="flex flex-wrap gap-4">
+          <Link to="/intake" className="bg-[#ff7457] text-[#151515] font-bold px-6 py-3 rounded-full hover:bg-orange-600 transition-colors shadow-sm">
+            Log Material Intake
+          </Link>
+          <Link to="/production" className="bg-white/5 border border-white/10 text-[rgba(242,237,226,0.9)] font-semibold px-6 py-3 rounded-full hover:bg-white/10 transition-colors shadow-sm">
+            Start Production Batch
+          </Link>
+          <Link to="/dispatch" className="bg-white/5 border border-white/10 text-[rgba(242,237,226,0.9)] font-semibold px-6 py-3 rounded-full hover:bg-white/10 transition-colors shadow-sm">
+            Dispatch Goods
+          </Link>
         </div>
-      </header>
+      </div>
 
-      {/* Quick Actions Grid matching landing page "role cards" or "workspace-card" */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[92rem] mx-auto mb-16">
-        <button onClick={() => navigate('/intake')} className="workspace-card flex flex-col items-center justify-center text-center group cursor-pointer hover:border-white/20 transition-all pt-10 pb-8 relative overflow-hidden">
-           <div className="mb-4 text-[#a4f0c3] group-hover:scale-110 transition-transform relative z-10">
-             <ClipboardCheck size={48} />
-           </div>
-           <strong className="text-[1.8rem] text-white relative z-10 font-bold">Log Material Intake</strong>
-           <div className="absolute inset-0 bg-gradient-to-t from-[rgba(164,240,195,0.1)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-        </button>
-
-        <button onClick={() => navigate('/production')} className="workspace-card flex flex-col items-center justify-center text-center group cursor-pointer hover:border-white/20 transition-all pt-10 pb-8 relative overflow-hidden">
-           <div className="mb-4 text-[#ff7457] group-hover:scale-110 transition-transform relative z-10">
-             <Factory size={48} />
-           </div>
-           <strong className="text-[1.8rem] text-white relative z-10 font-bold">Start Production Batch</strong>
-           <div className="absolute inset-0 bg-gradient-to-t from-[rgba(255,116,87,0.1)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-        </button>
-
-        <button onClick={() => navigate('/dispatch')} className="workspace-card flex flex-col items-center justify-center text-center group cursor-pointer hover:border-white/20 transition-all pt-10 pb-8 relative overflow-hidden">
-           <div className="mb-4 text-[#f5f0e6] group-hover:scale-110 transition-transform relative z-10">
-             <Truck size={48} />
-           </div>
-           <strong className="text-[1.8rem] text-white relative z-10 font-bold">Dispatch Finished Goods</strong>
-           <div className="absolute inset-0 bg-gradient-to-t from-[rgba(245,240,230,0.1)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-        </button>
-      </section>
-
-      {/* Existing Detailed Panels Layout Below */}
-      <section className="dashboard-grid pb-20">
-        <Panel title="Quality & Signals" subtitle="Expiry, FEFO, and supplier metrics.">
-          <div className="dashboard-signal-list">
-            <div className="dashboard-signal">
-              <span>Expiry alerts</span>
-              <strong className="text-white">{inventory.expiry_alerts.length}</strong>
-            </div>
-            <div className="dashboard-signal">
-              <span>FEFO recommendations</span>
-              <strong className="text-white">{inventory.fefo_recommendations.length}</strong>
-            </div>
-            <div className="dashboard-signal">
-              <span>Supplier records</span>
-              <strong className="text-white">{analytics.supplier_quality_scores.length}</strong>
-            </div>
+      {/* Step 2: Priority Action Items */}
+      <div className="mb-12">
+        <h2 className="text-xl font-semibold mb-4 text-[rgba(242,237,226,0.9)]">Priority Action Items</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          {/* Amber Alert */}
+          <div className="bg-[#1a1a1a] border border-white/10 p-5 rounded-xl shadow-sm">
+            <h3 className="font-bold text-amber-500 mb-2">Inventory Alert</h3>
+            <p className="text-[rgba(242,237,226,0.7)] text-sm leading-relaxed">
+              400kg of Organic Sugar (Lot RM-2024-08) expires in 12 days. Prioritize for upcoming batches.
+            </p>
           </div>
-        </Panel>
+          
+          {/* Blue Alert */}
+          <div className="bg-[#1a1a1a] border border-white/10 p-5 rounded-xl shadow-sm">
+            <h3 className="font-bold text-blue-400 mb-2">Production Plan</h3>
+            <p className="text-[rgba(242,237,226,0.7)] text-sm leading-relaxed">
+              Demand spike detected for SKU_002. Suggested production target for this week: 850 units.
+            </p>
+          </div>
+          
+          {/* Red Alert */}
+          <div className="bg-[#1a1a1a] border border-white/10 p-5 rounded-xl shadow-sm">
+            <h3 className="font-bold text-red-500 mb-2">Supplier Warning</h3>
+            <p className="text-[rgba(242,237,226,0.7)] text-sm leading-relaxed">
+              Pending delivery from Fornec_4 has a high historical risk of delay. Verify inventory buffer for Cocoa.
+            </p>
+          </div>
+          
+        </div>
+      </div>
 
-        <Panel title="Recent Dispatches" subtitle="Track outbound lot movement.">
-          <DataTable
-            columns={[
-              { key: "invoice_number", label: "Invoice" },
-              { key: "dispatch_date", label: "Date", render: (row) => formatDate(row.dispatch_date) },
-              { key: "quantity_shipped", label: "Qty" },
-            ]}
-            rows={dispatches.slice(0, 5)}
-            emptyMessage="No dispatches yet."
-          />
-        </Panel>
+      {/* Step 3: Operational Tracking Tables */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        {/* Table 1: Recent Intakes */}
+        <div className="bg-[#1a1a1a] border border-white/10 rounded-xl overflow-hidden shadow-lg">
+          <div className="flex justify-between items-center p-5 border-b border-white/10 bg-white/5">
+            <h3 className="font-semibold text-[rgba(242,237,226,0.9)]">Recent Intakes</h3>
+            <Link to="/intake" className="text-sm font-semibold text-[#ff7457] hover:text-orange-400 transition-colors">View All</Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-left text-sm text-[rgba(242,237,226,0.9)]">
+              <thead className="bg-[#141414] border-b border-white/10 text-[rgba(242,237,226,0.5)] uppercase tracking-wider text-xs">
+                <tr>
+                  <th className="px-5 py-3 font-semibold">Date</th>
+                  <th className="px-5 py-3 font-semibold">Supplier</th>
+                  <th className="px-5 py-3 font-semibold">Material</th>
+                  <th className="px-5 py-3 font-semibold text-right">Qty</th>
+                  <th className="px-5 py-3 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {[
+                  { date: "Oct 24", supplier: "Fornec_3", material: "Cacau", qty: "1,200 kg", status: "QC Passed", color: "text-emerald-400" },
+                  { date: "Oct 23", supplier: "Alphonso Agro", material: "Mango Pulp", qty: "500 kg", status: "Pending", color: "text-amber-400" },
+                  { date: "Oct 22", supplier: "Fornec_8", material: "Açúcar", qty: "2,000 kg", status: "QC Passed", color: "text-emerald-400" },
+                  { date: "Oct 21", supplier: "Fornec_1", material: "Aditivo", qty: "50 kg", status: "Rejected", color: "text-red-400" }
+                ].map((row, i) => (
+                  <tr key={i} className="hover:bg-white/5 transition-colors duration-150">
+                    <td className="px-5 py-4 whitespace-nowrap">{row.date}</td>
+                    <td className="px-5 py-4 whitespace-nowrap font-medium">{row.supplier}</td>
+                    <td className="px-5 py-4 whitespace-nowrap">{row.material}</td>
+                    <td className="px-5 py-4 whitespace-nowrap text-right">{row.qty}</td>
+                    <td className={`px-5 py-4 whitespace-nowrap font-medium ${row.color}`}>{row.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-        <Panel title="Batch Yield" subtitle="Production linkage and yield.">
-          <DataTable
-            columns={[
-              { key: "batch_name", label: "Batch" },
-              { key: "product_name", label: "Product" },
-              { key: "quantity_produced", label: "Produced" }
-            ]}
-            rows={batches.slice(0, 5)}
-            emptyMessage="No production yet."
-          />
-        </Panel>
-      </section>
-    </main>
+        {/* Table 2: Active Production */}
+        <div className="bg-[#1a1a1a] border border-white/10 rounded-xl overflow-hidden shadow-lg">
+          <div className="flex justify-between items-center p-5 border-b border-white/10 bg-white/5">
+            <h3 className="font-semibold text-[rgba(242,237,226,0.9)]">Active Production</h3>
+            <Link to="/production" className="text-sm font-semibold text-[#ff7457] hover:text-orange-400 transition-colors">View All</Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-left text-sm text-[rgba(242,237,226,0.9)]">
+              <thead className="bg-[#141414] border-b border-white/10 text-[rgba(242,237,226,0.5)] uppercase tracking-wider text-xs">
+                <tr>
+                  <th className="px-5 py-3 font-semibold">Batch ID</th>
+                  <th className="px-5 py-3 font-semibold">Product</th>
+                  <th className="px-5 py-3 font-semibold text-right">Planned Qty</th>
+                  <th className="px-5 py-3 font-semibold text-right">Est. Yield %</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {[
+                  { id: "BCH-1024", product: "Mango Pickle 500g", qty: "800 jars", yield: "98.5%" },
+                  { id: "BCH-1025", product: "Chocolate Spread", qty: "1,200 jars", yield: "96.2%" },
+                  { id: "BCH-1026", product: "Spicy Mix", qty: "450 bags", yield: "99.1%" },
+                  { id: "BCH-1027", product: "Cocoa Powder", qty: "600 boxes", yield: "94.0%" }
+                ].map((row, i) => (
+                  <tr key={i} className="hover:bg-white/5 transition-colors duration-150">
+                    <td className="px-5 py-4 whitespace-nowrap font-medium text-[rgba(242,237,226,0.7)]">{row.id}</td>
+                    <td className="px-5 py-4 whitespace-nowrap">{row.product}</td>
+                    <td className="px-5 py-4 whitespace-nowrap text-right">{row.qty}</td>
+                    <td className="px-5 py-4 whitespace-nowrap text-right text-[rgba(242,237,226,0.6)]">{row.yield}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
   );
 }
