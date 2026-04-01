@@ -1,100 +1,99 @@
-# Meridian
+# Meridian: Supply Chain Traceability SaaS
 
-Meridian is a supply chain traceability SaaS designed for small pickle and food manufacturers in India. It helps factories track ingredients, production, packaging, quality, dispatch, and inventory at the lot level so they can answer a simple but critical question at any time: what went into this product, and where did it go?
+Meridian is a purpose-built traceability and inventory management system designed for small-to-medium pickle and packaged food manufacturers in India. It bridges the gap between manual paper registers and heavyweight enterprise ERPs, focusing on FSSAI-aligned compliance and lot-level accountability.
 
-The product is built around practical food-manufacturing workflows that resemble FSSAI-aligned operations. Meridian is not aimed at large enterprise manufacturers with dedicated ERP teams. It is designed for smaller operators who often rely on paper registers, WhatsApp coordination, and spreadsheets, but still need strong traceability and compliance discipline.
+---
 
-## Who Meridian Is For
+## Core Capabilities
 
-Meridian is intended for:
+Meridian operates across the entire factory flow to answer the critical question: **"What went into this batch, and where did it go?"**
 
-- small pickle manufacturers
-- regional packaged food businesses
-- contract food processors
-- operations supervisors and plant managers
-- quality teams handling lot release and compliance records
-- founders who need audit-ready records without buying a heavyweight ERP
+### 📦 Inbound Operations
+- **Supplier Registry**: Track FSSAI licenses, ingredient categories, and contact details.
+- **Material Intake (GRN)**: Log incoming raw material lots with unique `RM-YYYY-MM-XXXX` identifiers.
+- **Quality Control**: Integrated QC hold/release workflows for ingredient lots.
 
-## Core Value Proposition
+### 🏭 Production Floor
+- **Batch Traceability**: Link multiple raw material lots to a production batch.
+- **Finished Goods**: Auto-generate `FG-YYYY-MM-XXXX` lots directly from batch completions.
+- **Yield Monitoring**: Real-time visibility into production efficiency and output quality.
 
-Meridian gives manufacturers a single system to:
+### 🚚 Outbound & Compliance
+- **Dispatch Tracking**: Record shipments to customers with partial delivery and balance tracking.
+- **Traceability Engine**: Instant forward (RM → Customer) and backward (FG → Supplier) lineage queries.
+- **Audit-Ready Exports**: Generate PDF registers for Raw Materials, Production, and Distribution.
 
-- record suppliers and incoming ingredient lots
-- link raw material lots to production batches
-- auto-generate finished goods lots
-- dispatch stock to customers with balance tracking
-- run forward and backward traceability
-- manage QC hold and release workflows
-- store supporting documents
-- generate compliance-ready PDF registers
-- monitor FEFO, expiry risk, waste, and lot-level inventory
+---
 
-In practice, this means better recall readiness, better stock discipline, less expiry waste, and faster response during audits or quality incidents.
+## 🚀 Machine Learning Services
 
-## What Is Built
+Meridian features a consolidated ML pipeline integrated directly into the backend architecture for advanced operational insights:
 
-### Traceability Backbone
+1.  **Supplier Risk Prediction**: Analyzes historical lead times and quality failures to flag high-risk intakes.
+2.  **Batch Yield Optimization**: Regression models to forecast production output based on ingredient lot profiles.
+3.  **Demand Forecasting**: 90-day predictive analytics for inventory planning and stock rotation.
 
-- Supplier management with FSSAI license number, contact details, address, and ingredient categories
-- Raw material lot intake with unique IDs in `RM-YYYY-MM-XXXX`
-- Production batches linked to consumed raw material lots
-- Auto-generated finished goods lots in `FG-YYYY-MM-XXXX`
-- Customer management for distributors, retailers, supermarkets, and e-commerce channels
-- Dispatch tracking with partial shipment support and remaining lot balance
+---
 
-### Traceability Queries
+## 🛠 Repository Structure
 
-- Forward traceability from raw material lot to production batch, finished goods lot, and customer dispatches
-- Backward traceability from finished goods lot to production batch, input raw material lots, and suppliers
+The project is organized as a clean, modular monorepo:
 
-### Quality and Compliance
+```text
+meridian/
+├── backend/
+│   ├── app/
+│   │   ├── api/             # FastAPI routes (Auth, Traceability, Quality, etc.)
+│   │   ├── core/            # Config and global utilities
+│   │   ├── db/              # SQLAlchemy session and DB management
+│   │   ├── models/          # Core domain entities (Supplier, Batch, Lot)
+│   │   ├── schemas/         # Pydantic validation models
+│   │   └── services/        # Business logic & ML Pipeline controllers
+│   ├── data/                # Raw datasets for ML training
+│   ├── models_store/        # Trained .pkl models and weights
+│   ├── scripts/             # Database seeding and utility scripts
+│   ├── tests/               # Pytest suite
+│   └── requirements.txt     # Python dependencies
+├── frontend/
+│   ├── src/
+│   │   ├── components/      # Feature-scoped UI (common/, grn/, traceability/)
+│   │   ├── pages/           # High-level route views (DashboardHome)
+│   │   ├── lib/             # API client and local utilities
+│   │   └── features/        # Prepared domain-specific logic modules
+│   ├── tailwind.config.js   # Design system configuration
+│   └── package.json         # React + Vite dependencies
+└── README.md                # Project entry point
+```
 
-- QC result capture for ingredient lots
-- Hold and release workflow for controlled lots
-- Document uploads for supplier reports and supporting files
-- PDF exports for raw material, production, and distribution registers
+---
 
-### Inventory and Analytics
+## ⚙️ Getting Started
 
-- Lot-level inventory visibility
-- FEFO recommendations
-- Expiry alerts
-- Waste recording
-- Analytics for supplier quality, batch yield, expiry risk, and dispatch trends
+### Backend Setup (FastAPI)
+1.  Navigate to `/backend`.
+2.  Install dependencies: `pip install -r requirements.txt`.
+3.  Set up environment: `cp .env.example .env`.
+4.  Run the server: `uvicorn app.main:app --reload`.
+5.  Seed demo data: `python scripts/seed_demo.py`.
 
-## Current Product Gaps
+### Frontend Setup (React + Vite)
+1.  Navigate to `/frontend`.
+2.  Install dependencies: `npm install`.
+3.  Run the dev server: `npm run dev`.
+4.  Build for production: `npm run build`.
 
-The product engine is functional, but the user experience still needs work in a few important areas:
+---
 
-- new users are not guided through the required workflow order
-- empty states do not explain what to do next
-- traceability is implemented but not prominently surfaced as the hero workflow
-- QC hold and release needs stronger visual treatment and clearer compliance messaging
-- expiry and FEFO signals are visible but not action-oriented enough
-- compliance exports are available but not prominent enough in the interface
+## 🛡 Tech Stack
+- **Backend**: FastAPI, SQLAlchemy, PostgreSQL-ready.
+- **Machine Learning**: Scikit-learn (Tabular), Apple MLX (Inference Acceleration).
+- **Frontend**: React, Tailwind CSS, Vite.
+- **Auth**: JWT-based secure sessions.
 
-## Tech Stack
+---
 
-- Backend: FastAPI + SQLAlchemy
-- Frontend: React + Tailwind
-- Database: PostgreSQL-ready schema
-- Auth: JWT-based authentication
-- File storage: local storage today, with room for S3-style storage later
-
-## Validation Completed
-
-The repository currently has working automated checks:
-
-- backend pytest suite
-- frontend Vitest suite
-- frontend production build
-- backend import and compile checks
-- live server smoke testing against a temporary local database
-
-## Repository Documents
-
-- [README.md](/Users/aarushluthra/Documents/Meridian/README.md): project overview
-- [PROGRESS.md](/Users/aarushluthra/Documents/Meridian/PROGRESS.md): delivery status and next steps
-- [DECISIONS.md](/Users/aarushluthra/Documents/Meridian/DECISIONS.md): technical and product decisions
-- [PAINPOINTS.md](/Users/aarushluthra/Documents/Meridian/PAINPOINTS.md): prioritized UX and product issues
-- [CONTEXT.md](/Users/aarushluthra/Documents/Meridian/CONTEXT.md): quick-start context for future AI sessions
+## 📈 Quality & Validation
+Meridian maintains high code quality with automated verification:
+- **Backend**: `pytest` for API and service layer validation.
+- **Frontend**: `Vitest` for component testing.
+- **Production Readiness**: Automated build checks and import validation.
