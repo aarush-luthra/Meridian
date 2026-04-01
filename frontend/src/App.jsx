@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import Navbar from "./components/Navbar";
-import Layout from "./components/Layout";
+import Navbar from "./components/common/Navbar";
+import Layout from "./components/common/Layout";
 import DashboardHome from "./pages/DashboardHome";
-import TraceabilityDashboard from "./components/TraceabilityDashboard";
-import NewGRN from "./components/NewGRN";
-import DataTable from "./components/DataTable";
-import Panel from "./components/Panel";
+import TraceabilityDashboard from "./components/traceability/TraceabilityDashboard";
+import NewGRN from "./components/grn/NewGRN";
+import DataTable from "./components/common/DataTable";
+import Panel from "./components/common/Panel";
 import { fetchJson, login } from "./lib/api";
 
 const navigation = [

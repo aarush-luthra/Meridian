@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fetchJson } from "../lib/api";
+import { fetchJson } from "../../lib/api";
 
 const getIcon = (iconName) => {
   if (iconName === "truck") return (

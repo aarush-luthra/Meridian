@@ -10,9 +10,9 @@ ml_columns = None
 
 def load_model():
     global ml_model, ml_columns
-    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-    model_path = os.path.join(base_dir, "ml_pipeline", "models", "grn_risk_model.pkl")
-    cols_path = os.path.join(base_dir, "ml_pipeline", "models", "grn_risk_columns.pkl")
+    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    model_path = os.path.join(base_dir, "models_store", "grn_risk_model.pkl")
+    cols_path = os.path.join(base_dir, "models_store", "grn_risk_columns.pkl")
     
     try:
         if os.path.exists(model_path) and os.path.exists(cols_path):
