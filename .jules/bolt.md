@@ -1,0 +1,3 @@
+## 2024-05-24 - N+1 Queries in Overview Dashboards
+**Learning:** In SQLAlchemy, overview or dashboard endpoints that fetch lists of models and then access their relationships in Python loops (e.g., `sum(item.quantity_used for item in raw_material_lot.production_links)`) suffer from severe N+1 query problems. A single API call can trigger hundreds of database queries as each relationship is lazily loaded.
+**Action:** Always inspect `.all()` queries in overview dashboards. Use `selectinload` for one-to-many/many-to-many relationships (to prevent Cartesian products) and `joinedload` for many-to-one relationships to eagerly load the required data in a minimal number of queries.
