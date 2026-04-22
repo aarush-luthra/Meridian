@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.config import settings
 from app.models.dispatch import Dispatch
@@ -31,8 +31,15 @@ def finished_goods_balance(finished_goods_lot: FinishedGoodsLot) -> float:
 
 
 def inventory_overview(db: Session) -> dict:
-    raw_lots = db.query(RawMaterialLot).all()
-    fg_lots = db.query(FinishedGoodsLot).all()
+    raw_lots = db.query(RawMaterialLot).options(
+        selectinload(RawMaterialLot.qc_results),
+        selectinload(RawMaterialLot.production_links),
+        selectinload(RawMaterialLot.waste_events),
+    ).all()
+    fg_lots = db.query(FinishedGoodsLot).options(
+        joinedload(FinishedGoodsLot.production_batch),
+        selectinload(FinishedGoodsLot.dispatches),
+    ).all()
     today = date.today()
     alert_cutoff = today + timedelta(days=settings.expiry_alert_days)
 
