@@ -1,0 +1,3 @@
+## 2025-02-13 - [Fix N+1 query in dynamic balance calculation]
+**Learning:** In the FastAPI/SQLAlchemy backend, dynamic calculation of inventory balances and QC statuses via model properties and relationships (e.g. `raw_material_lot.qc_results`, `raw_material_lot.production_links`) triggers N+1 queries when looping through lots in list endpoints. Using multiple `joinedload` options for 1-to-many collections creates a huge cartesian product which degrades performance.
+**Action:** Always use SQLAlchemy's `selectinload` to eagerly load required 1-to-many collections to avoid cartesian products when processing lists of items that have dynamically computed metrics based on relationships.
