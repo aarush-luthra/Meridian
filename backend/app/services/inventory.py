@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import settings
 from app.models.dispatch import Dispatch
@@ -31,8 +31,21 @@ def finished_goods_balance(finished_goods_lot: FinishedGoodsLot) -> float:
 
 
 def inventory_overview(db: Session) -> dict:
-    raw_lots = db.query(RawMaterialLot).all()
-    fg_lots = db.query(FinishedGoodsLot).all()
+    # Eagerly load all relationships required to calculate balances and statuses
+    # This prevents an N+1 query problem when processing lots
+    # Used `selectinload` over `joinedload` to avoid Cartesian product issues when loading multiple 1-to-many collections.
+    # Expected impact: reduces ~5 queries per lot down to 4 constant queries total regardless of item count.
+    raw_lots = db.query(RawMaterialLot).options(
+        selectinload(RawMaterialLot.qc_results),
+        selectinload(RawMaterialLot.production_links),
+        selectinload(RawMaterialLot.waste_events)
+    ).all()
+
+    fg_lots = db.query(FinishedGoodsLot).options(
+        selectinload(FinishedGoodsLot.production_batch),
+        selectinload(FinishedGoodsLot.dispatches)
+    ).all()
+
     today = date.today()
     alert_cutoff = today + timedelta(days=settings.expiry_alert_days)
 
