@@ -28,7 +28,7 @@ describe("App", () => {
   it("renders the landing page hero", () => {
     render(<App />);
 
-    expect(screen.getByText("Lot-Level Traceability for Food Manufacturing")).toBeInTheDocument();
+    expect(screen.getByText("Total visibility across every ingredient, batch, and delivery.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Know What Went In. Know Where It Went." })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Explore Meridian" })).toBeInTheDocument();
   });
