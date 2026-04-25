@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
@@ -32,10 +32,10 @@ def forward_trace_raw_material(
         db.query(RawMaterialLot)
         .options(
             joinedload(RawMaterialLot.supplier),
-            joinedload(RawMaterialLot.production_links)
+            selectinload(RawMaterialLot.production_links)
             .joinedload(ProductionBatchMaterial.production_batch)
             .joinedload(ProductionBatch.finished_goods_lot)
-            .joinedload(FinishedGoodsLot.dispatches)
+            .selectinload(FinishedGoodsLot.dispatches)
             .joinedload(Dispatch.customer),
         )
         .filter(RawMaterialLot.lot_id == lot_id)
@@ -79,7 +79,7 @@ def backward_trace_finished_goods(
         db.query(FinishedGoodsLot)
         .options(
             joinedload(FinishedGoodsLot.production_batch)
-            .joinedload(ProductionBatch.materials)
+            .selectinload(ProductionBatch.materials)
             .joinedload(ProductionBatchMaterial.raw_material_lot)
             .joinedload(RawMaterialLot.supplier),
         )

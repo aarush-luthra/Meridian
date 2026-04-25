@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
@@ -49,7 +49,7 @@ def list_production_batches(
     batches = (
         db.query(ProductionBatch)
         .options(
-            joinedload(ProductionBatch.materials).joinedload(ProductionBatchMaterial.raw_material_lot),
+            selectinload(ProductionBatch.materials).joinedload(ProductionBatchMaterial.raw_material_lot),
             joinedload(ProductionBatch.finished_goods_lot),
         )
         .order_by(ProductionBatch.production_date.desc(), ProductionBatch.id.desc())
@@ -107,7 +107,7 @@ def create_production_batch(
     batch = (
         db.query(ProductionBatch)
         .options(
-            joinedload(ProductionBatch.materials).joinedload(ProductionBatchMaterial.raw_material_lot),
+            selectinload(ProductionBatch.materials).joinedload(ProductionBatchMaterial.raw_material_lot),
             joinedload(ProductionBatch.finished_goods_lot),
         )
         .filter(ProductionBatch.id == batch.id)
