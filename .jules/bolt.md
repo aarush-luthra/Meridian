@@ -1,0 +1,3 @@
+## 2025-02-28 - Eager Loading Collections in SQLAlchemy
+**Learning:** When eagerly loading multiple one-to-many relationships (collections) in SQLAlchemy, using `joinedload()` can cause severe Cartesian product (row explosion) performance issues because all rows are joined into a single result set before parsing.
+**Action:** Always use `selectinload()` rather than `joinedload()` when dealing with one-to-many or many-to-many collections to improve performance and prevent row explosion. `joinedload()` is safe and efficient for many-to-one relationships.
