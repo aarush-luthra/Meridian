@@ -1,9 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
-from app.models.qc_result import QCResult
 from app.models.raw_material_lot import RawMaterialLot
 from app.models.supplier import Supplier
 from app.schemas.raw_material_lot import RawMaterialLotCreate, RawMaterialLotRead
@@ -20,7 +19,9 @@ def list_raw_material_lots(
 ) -> list[RawMaterialLot]:
     return (
         db.query(RawMaterialLot)
-        .options(joinedload(RawMaterialLot.supplier), joinedload(RawMaterialLot.qc_results))
+        .options(
+            joinedload(RawMaterialLot.supplier), selectinload(RawMaterialLot.qc_results)
+        )
         .order_by(RawMaterialLot.received_at.desc(), RawMaterialLot.id.desc())
         .all()
     )
