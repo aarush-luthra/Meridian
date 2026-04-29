@@ -13,7 +13,9 @@ class Customer(Base):
     contact_information: Mapped[str] = mapped_column(String(255))
     address: Mapped[str] = mapped_column(Text())
     gstin: Mapped[str | None] = mapped_column(String(32), nullable=True)
-    linked_supplier_id: Mapped[int | None] = mapped_column(ForeignKey("suppliers.id"), nullable=True)
+    linked_supplier_id: Mapped[int | None] = mapped_column(
+        ForeignKey("suppliers.id"), nullable=True
+    )
 
     linked_supplier = relationship("Supplier", back_populates="customers")
     dispatches = relationship("Dispatch", back_populates="customer")
