@@ -52,11 +52,15 @@ def create_dispatch(
     if customer is None:
         raise HTTPException(status_code=404, detail="Customer not found")
     if float(finished_goods_lot.quantity_available) < payload.quantity_shipped:
-        raise HTTPException(status_code=400, detail="Dispatch quantity exceeds available lot balance")
+        raise HTTPException(
+            status_code=400, detail="Dispatch quantity exceeds available lot balance"
+        )
 
     dispatch = Dispatch(**payload.model_dump())
     db.add(dispatch)
-    finished_goods_lot.quantity_available = float(finished_goods_lot.quantity_available) - payload.quantity_shipped
+    finished_goods_lot.quantity_available = (
+        float(finished_goods_lot.quantity_available) - payload.quantity_shipped
+    )
     db.commit()
     db.refresh(dispatch)
     return DispatchRead(
