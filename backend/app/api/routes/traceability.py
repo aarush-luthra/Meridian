@@ -49,8 +49,12 @@ def forward_trace_raw_material(
         supplier=raw_material_lot.supplier,
         downstream_batches=[
             ForwardTraceLink(
-                production_batch=ProductionBatchNode.model_validate(link.production_batch),
-                finished_goods_lot=FinishedGoodsNode.model_validate(link.production_batch.finished_goods_lot)
+                production_batch=ProductionBatchNode.model_validate(
+                    link.production_batch
+                ),
+                finished_goods_lot=FinishedGoodsNode.model_validate(
+                    link.production_batch.finished_goods_lot
+                )
                 if link.production_batch.finished_goods_lot
                 else None,
                 customer_dispatches=[
@@ -61,7 +65,11 @@ def forward_trace_raw_material(
                         dispatch_date=dispatch.dispatch_date,
                         invoice_number=dispatch.invoice_number,
                     )
-                    for dispatch in (link.production_batch.finished_goods_lot.dispatches if link.production_batch.finished_goods_lot else [])
+                    for dispatch in (
+                        link.production_batch.finished_goods_lot.dispatches
+                        if link.production_batch.finished_goods_lot
+                        else []
+                    )
                 ],
             )
             for link in raw_material_lot.production_links

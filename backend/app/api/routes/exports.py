@@ -51,7 +51,11 @@ def production_register(
     db: Session = Depends(get_db),
     _: object = Depends(get_current_user),
 ) -> Response:
-    batches = db.query(ProductionBatch).options(joinedload(ProductionBatch.finished_goods_lot)).all()
+    batches = (
+        db.query(ProductionBatch)
+        .options(joinedload(ProductionBatch.finished_goods_lot))
+        .all()
+    )
     pdf = build_register_pdf(
         "Production Register",
         ["Batch", "Date", "Operator", "Product", "Qty", "Unit", "FG Lot"],
@@ -76,7 +80,11 @@ def distribution_register(
     db: Session = Depends(get_db),
     _: object = Depends(get_current_user),
 ) -> Response:
-    dispatches = db.query(Dispatch).options(joinedload(Dispatch.customer), joinedload(Dispatch.finished_goods_lot)).all()
+    dispatches = (
+        db.query(Dispatch)
+        .options(joinedload(Dispatch.customer), joinedload(Dispatch.finished_goods_lot))
+        .all()
+    )
     pdf = build_register_pdf(
         "Distribution Register",
         ["Dispatch Date", "FG Lot", "Customer", "Qty", "Invoice", "Transporter"],
