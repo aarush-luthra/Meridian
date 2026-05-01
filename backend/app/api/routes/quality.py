@@ -46,7 +46,9 @@ def list_qc_results(
     ]
 
 
-@router.post("/qc-results", response_model=QCResultRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/qc-results", response_model=QCResultRead, status_code=status.HTTP_201_CREATED
+)
 def create_qc_result(
     payload: QCResultCreate,
     db: Session = Depends(get_db),
@@ -135,7 +137,9 @@ def list_documents(
     ]
 
 
-@router.post("/documents", response_model=DocumentRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/documents", response_model=DocumentRead, status_code=status.HTTP_201_CREATED
+)
 async def upload_document(
     raw_material_lot_id: int = Form(...),
     document_type: str = Form(...),
@@ -147,7 +151,9 @@ async def upload_document(
     if raw_material_lot is None:
         raise HTTPException(status_code=404, detail="Raw material lot not found")
 
-    storage_dir = Path(settings.local_storage_path) / "lot_documents" / raw_material_lot.lot_id
+    storage_dir = (
+        Path(settings.local_storage_path) / "lot_documents" / raw_material_lot.lot_id
+    )
     storage_dir.mkdir(parents=True, exist_ok=True)
     destination = storage_dir / file.filename
     content = await file.read()

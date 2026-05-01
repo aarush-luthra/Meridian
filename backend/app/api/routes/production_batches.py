@@ -49,7 +49,9 @@ def list_production_batches(
     batches = (
         db.query(ProductionBatch)
         .options(
-            joinedload(ProductionBatch.materials).joinedload(ProductionBatchMaterial.raw_material_lot),
+            joinedload(ProductionBatch.materials).joinedload(
+                ProductionBatchMaterial.raw_material_lot
+            ),
             joinedload(ProductionBatch.finished_goods_lot),
         )
         .order_by(ProductionBatch.production_date.desc(), ProductionBatch.id.desc())
@@ -58,7 +60,9 @@ def list_production_batches(
     return [_serialize_batch(batch) for batch in batches]
 
 
-@router.post("", response_model=ProductionBatchRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "", response_model=ProductionBatchRead, status_code=status.HTTP_201_CREATED
+)
 def create_production_batch(
     payload: ProductionBatchCreate,
     db: Session = Depends(get_db),
@@ -66,12 +70,12 @@ def create_production_batch(
 ) -> ProductionBatchRead:
     raw_material_ids = [item.raw_material_lot_id for item in payload.materials]
     lots = (
-        db.query(RawMaterialLot)
-        .filter(RawMaterialLot.id.in_(raw_material_ids))
-        .all()
+        db.query(RawMaterialLot).filter(RawMaterialLot.id.in_(raw_material_ids)).all()
     )
     if len(lots) != len(set(raw_material_ids)):
-        raise HTTPException(status_code=404, detail="One or more raw material lots were not found")
+        raise HTTPException(
+            status_code=404, detail="One or more raw material lots were not found"
+        )
 
     batch = ProductionBatch(
         batch_name=payload.batch_name,
@@ -107,7 +111,9 @@ def create_production_batch(
     batch = (
         db.query(ProductionBatch)
         .options(
-            joinedload(ProductionBatch.materials).joinedload(ProductionBatchMaterial.raw_material_lot),
+            joinedload(ProductionBatch.materials).joinedload(
+                ProductionBatchMaterial.raw_material_lot
+            ),
             joinedload(ProductionBatch.finished_goods_lot),
         )
         .filter(ProductionBatch.id == batch.id)
