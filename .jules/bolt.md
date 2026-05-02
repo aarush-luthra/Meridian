@@ -1,0 +1,3 @@
+## 2026-05-02 - [SQLAlchemy Query Performance: Avoid Cartesian Products]
+**Learning:** Using `joinedload` for eagerly loading multiple nested one-to-many relationships (collections), like in `analytics.py` where we load `Supplier.raw_material_lots` and `RawMaterialLot.qc_results`, creates a massive single query that joins all tables and results in a severe Cartesian product. This multiplies the number of rows returned and can cause significant memory and performance bottlenecks.
+**Action:** When eagerly loading one-to-many collections in SQLAlchemy, always use `selectinload()` rather than `joinedload()`. `selectinload()` issues separate optimized queries (e.g., using `IN`) which prevents row explosion and drastically reduces overhead.
