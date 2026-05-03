@@ -82,16 +82,26 @@ def test_end_to_end_traceability_and_dispatch(client):
     )
     assert dispatch.status_code == 201
 
-    forward_trace = client.get(f"/api/traceability/forward/raw-material/{raw_lot_body['lot_id']}")
+    forward_trace = client.get(
+        f"/api/traceability/forward/raw-material/{raw_lot_body['lot_id']}"
+    )
     assert forward_trace.status_code == 200
     forward_body = forward_trace.json()
-    assert forward_body["downstream_batches"][0]["finished_goods_lot"]["lot_id"] == fg_code
-    assert forward_body["downstream_batches"][0]["customer_dispatches"][0]["customer_name"] == "FreshCart Retail"
+    assert (
+        forward_body["downstream_batches"][0]["finished_goods_lot"]["lot_id"] == fg_code
+    )
+    assert (
+        forward_body["downstream_batches"][0]["customer_dispatches"][0]["customer_name"]
+        == "FreshCart Retail"
+    )
 
     backward_trace = client.get(f"/api/traceability/backward/finished-goods/{fg_code}")
     assert backward_trace.status_code == 200
     backward_body = backward_trace.json()
-    assert backward_body["production_batch"]["raw_material_lots"][0]["supplier"]["name"] == "Konkan Mango Farms"
+    assert (
+        backward_body["production_batch"]["raw_material_lots"][0]["supplier"]["name"]
+        == "Konkan Mango Farms"
+    )
 
 
 def test_inventory_quality_and_analytics(client):
@@ -160,4 +170,7 @@ def test_inventory_quality_and_analytics(client):
     analytics = client.get("/api/analytics/dashboard")
     assert analytics.status_code == 200
     analytics_body = analytics.json()
-    assert analytics_body["supplier_quality_scores"][0]["supplier_name"] == "Spice Route Traders"
+    assert (
+        analytics_body["supplier_quality_scores"][0]["supplier_name"]
+        == "Spice Route Traders"
+    )
