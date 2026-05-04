@@ -1,0 +1,3 @@
+## 2024-05-04 - Avoid Cartesian Explosion with joinedload in SQLAlchemy
+**Learning:** Using `joinedload()` to eagerly load multiple 1-to-many relationships (collections) creates a massive Cartesian product (row explosion) that drastically slows down queries and memory consumption. This was explicitly identified as an issue in `analytics.py`.
+**Action:** Always use `selectinload()` instead of `joinedload()` when eagerly loading collections (1-to-many relationships) in SQLAlchemy, as `selectinload` executes a second SELECT IN query which safely retrieves the records without exploding row counts.

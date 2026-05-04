@@ -3,25 +3,27 @@ from datetime import date, timedelta
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.models.dispatch import Dispatch
 from app.models.finished_goods_lot import FinishedGoodsLot
-from app.models.production_batch import ProductionBatchMaterial
-from app.models.qc_result import QCResult
 from app.models.raw_material_lot import RawMaterialLot
-from app.models.waste_event import WasteEvent
 
 
 def latest_qc_status(raw_material_lot: RawMaterialLot) -> str:
     if not raw_material_lot.qc_results:
         return "pending"
-    latest = sorted(raw_material_lot.qc_results, key=lambda item: (item.test_date, item.id), reverse=True)[0]
+    latest = sorted(
+        raw_material_lot.qc_results,
+        key=lambda item: (item.test_date, item.id),
+        reverse=True,
+    )[0]
     if latest.status == "hold" and latest.is_released:
         return "released"
     return latest.status
 
 
 def raw_material_balance(raw_material_lot: RawMaterialLot) -> float:
-    consumed = sum(float(item.quantity_used) for item in raw_material_lot.production_links)
+    consumed = sum(
+        float(item.quantity_used) for item in raw_material_lot.production_links
+    )
     wasted = sum(float(item.quantity) for item in raw_material_lot.waste_events)
     return float(raw_material_lot.quantity_received) - consumed - wasted
 
@@ -54,7 +56,9 @@ def inventory_overview(db: Session) -> dict:
         {
             "id": lot.id,
             "lot_id": lot.lot_id,
-            "product_name": lot.production_batch.product_name if lot.production_batch else "Unknown",
+            "product_name": lot.production_batch.product_name
+            if lot.production_batch
+            else "Unknown",
             "packaged_on": lot.packaged_on,
             "available_quantity": finished_goods_balance(lot),
             "unit": lot.unit,
@@ -66,13 +70,15 @@ def inventory_overview(db: Session) -> dict:
     fefo_recommendations = [
         item
         for item in sorted(raw_materials, key=lambda lot: lot["best_before_date"])
-        if item["remaining_quantity"] > 0 and item["qc_status"] in {"pass", "released", "pending"}
+        if item["remaining_quantity"] > 0
+        and item["qc_status"] in {"pass", "released", "pending"}
     ]
 
     expiry_alerts = [
         item
         for item in raw_materials
-        if item["remaining_quantity"] > 0 and today <= item["best_before_date"] <= alert_cutoff
+        if item["remaining_quantity"] > 0
+        and today <= item["best_before_date"] <= alert_cutoff
     ]
 
     return {
