@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
@@ -32,10 +32,11 @@ def forward_trace_raw_material(
         db.query(RawMaterialLot)
         .options(
             joinedload(RawMaterialLot.supplier),
-            joinedload(RawMaterialLot.production_links)
+            # Performance optimization: use selectinload for 1-to-many collections
+            selectinload(RawMaterialLot.production_links)
             .joinedload(ProductionBatchMaterial.production_batch)
             .joinedload(ProductionBatch.finished_goods_lot)
-            .joinedload(FinishedGoodsLot.dispatches)
+            .selectinload(FinishedGoodsLot.dispatches)
             .joinedload(Dispatch.customer),
         )
         .filter(RawMaterialLot.lot_id == lot_id)
@@ -49,8 +50,12 @@ def forward_trace_raw_material(
         supplier=raw_material_lot.supplier,
         downstream_batches=[
             ForwardTraceLink(
-                production_batch=ProductionBatchNode.model_validate(link.production_batch),
-                finished_goods_lot=FinishedGoodsNode.model_validate(link.production_batch.finished_goods_lot)
+                production_batch=ProductionBatchNode.model_validate(
+                    link.production_batch
+                ),
+                finished_goods_lot=FinishedGoodsNode.model_validate(
+                    link.production_batch.finished_goods_lot
+                )
                 if link.production_batch.finished_goods_lot
                 else None,
                 customer_dispatches=[
@@ -61,7 +66,11 @@ def forward_trace_raw_material(
                         dispatch_date=dispatch.dispatch_date,
                         invoice_number=dispatch.invoice_number,
                     )
-                    for dispatch in (link.production_batch.finished_goods_lot.dispatches if link.production_batch.finished_goods_lot else [])
+                    for dispatch in (
+                        link.production_batch.finished_goods_lot.dispatches
+                        if link.production_batch.finished_goods_lot
+                        else []
+                    )
                 ],
             )
             for link in raw_material_lot.production_links
@@ -79,7 +88,8 @@ def backward_trace_finished_goods(
         db.query(FinishedGoodsLot)
         .options(
             joinedload(FinishedGoodsLot.production_batch)
-            .joinedload(ProductionBatch.materials)
+            # Performance optimization: use selectinload for 1-to-many collections
+            .selectinload(ProductionBatch.materials)
             .joinedload(ProductionBatchMaterial.raw_material_lot)
             .joinedload(RawMaterialLot.supplier),
         )
