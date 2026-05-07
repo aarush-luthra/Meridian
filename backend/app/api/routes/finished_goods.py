@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
@@ -19,7 +19,7 @@ def list_finished_goods_lots(
         db.query(FinishedGoodsLot)
         .options(
             joinedload(FinishedGoodsLot.production_batch),
-            joinedload(FinishedGoodsLot.dispatches),
+            selectinload(FinishedGoodsLot.dispatches),
         )
         .order_by(FinishedGoodsLot.packaged_on.desc(), FinishedGoodsLot.id.desc())
         .all()
