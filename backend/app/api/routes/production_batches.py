@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
@@ -46,10 +46,13 @@ def list_production_batches(
     db: Session = Depends(get_db),
     _: object = Depends(get_current_user),
 ) -> list[ProductionBatchRead]:
+    # ⚡ Bolt: Use selectinload for one-to-many relationships (materials) to prevent Cartesian product row explosion.
     batches = (
         db.query(ProductionBatch)
         .options(
-            joinedload(ProductionBatch.materials).joinedload(ProductionBatchMaterial.raw_material_lot),
+            selectinload(ProductionBatch.materials).joinedload(
+                ProductionBatchMaterial.raw_material_lot
+            ),
             joinedload(ProductionBatch.finished_goods_lot),
         )
         .order_by(ProductionBatch.production_date.desc(), ProductionBatch.id.desc())
@@ -58,7 +61,9 @@ def list_production_batches(
     return [_serialize_batch(batch) for batch in batches]
 
 
-@router.post("", response_model=ProductionBatchRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "", response_model=ProductionBatchRead, status_code=status.HTTP_201_CREATED
+)
 def create_production_batch(
     payload: ProductionBatchCreate,
     db: Session = Depends(get_db),
@@ -66,12 +71,12 @@ def create_production_batch(
 ) -> ProductionBatchRead:
     raw_material_ids = [item.raw_material_lot_id for item in payload.materials]
     lots = (
-        db.query(RawMaterialLot)
-        .filter(RawMaterialLot.id.in_(raw_material_ids))
-        .all()
+        db.query(RawMaterialLot).filter(RawMaterialLot.id.in_(raw_material_ids)).all()
     )
     if len(lots) != len(set(raw_material_ids)):
-        raise HTTPException(status_code=404, detail="One or more raw material lots were not found")
+        raise HTTPException(
+            status_code=404, detail="One or more raw material lots were not found"
+        )
 
     batch = ProductionBatch(
         batch_name=payload.batch_name,
@@ -104,10 +109,13 @@ def create_production_batch(
 
     db.commit()
 
+    # ⚡ Bolt: Use selectinload for one-to-many relationships (materials) to prevent Cartesian product row explosion.
     batch = (
         db.query(ProductionBatch)
         .options(
-            joinedload(ProductionBatch.materials).joinedload(ProductionBatchMaterial.raw_material_lot),
+            selectinload(ProductionBatch.materials).joinedload(
+                ProductionBatchMaterial.raw_material_lot
+            ),
             joinedload(ProductionBatch.finished_goods_lot),
         )
         .filter(ProductionBatch.id == batch.id)

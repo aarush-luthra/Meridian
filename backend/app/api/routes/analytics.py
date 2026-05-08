@@ -1,14 +1,13 @@
 from collections import defaultdict
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
 from app.models.dispatch import Dispatch
 from app.models.production_batch import ProductionBatch
 from app.models.raw_material_lot import RawMaterialLot
-from app.models.qc_result import QCResult
 from app.models.supplier import Supplier
 from app.schemas.analytics import AnalyticsDashboard
 from app.services.inventory import inventory_overview
@@ -24,11 +23,24 @@ def analytics_dashboard(
 ) -> AnalyticsDashboard:
     inventory = inventory_overview(db)
 
-    suppliers = db.query(Supplier).options(joinedload(Supplier.raw_material_lots).joinedload(RawMaterialLot.qc_results)).all()
+    # ⚡ Bolt: Use selectinload for one-to-many relationships to prevent Cartesian product row explosion.
+    suppliers = (
+        db.query(Supplier)
+        .options(
+            selectinload(Supplier.raw_material_lots).selectinload(
+                RawMaterialLot.qc_results
+            )
+        )
+        .all()
+    )
     supplier_quality_scores = []
     for supplier in suppliers:
-        qc_results = [result for lot in supplier.raw_material_lots for result in lot.qc_results]
-        passed = sum(1 for result in qc_results if result.status in {"pass", "released"})
+        qc_results = [
+            result for lot in supplier.raw_material_lots for result in lot.qc_results
+        ]
+        passed = sum(
+            1 for result in qc_results if result.status in {"pass", "released"}
+        )
         total = len(qc_results)
         supplier_quality_scores.append(
             {
@@ -38,7 +50,10 @@ def analytics_dashboard(
             }
         )
 
-    batches = db.query(ProductionBatch).options(joinedload(ProductionBatch.materials)).all()
+    # ⚡ Bolt: Use selectinload for one-to-many relationships to prevent Cartesian product row explosion.
+    batches = (
+        db.query(ProductionBatch).options(selectinload(ProductionBatch.materials)).all()
+    )
     batch_yield_analysis = []
     for batch in batches:
         input_quantity = sum(float(item.quantity_used) for item in batch.materials)
@@ -49,7 +64,9 @@ def analytics_dashboard(
                 "product_name": batch.product_name,
                 "input_quantity": input_quantity,
                 "output_quantity": output_quantity,
-                "yield_percent": round((output_quantity / input_quantity) * 100, 2) if input_quantity else None,
+                "yield_percent": round((output_quantity / input_quantity) * 100, 2)
+                if input_quantity
+                else None,
             }
         )
 
