@@ -1,0 +1,3 @@
+## 2024-05-10 - [SQLAlchemy Cartesian Product Explosion]
+**Learning:** Using `joinedload()` to eagerly load multiple one-to-many relationships (collections) in SQLAlchemy causes a severe Cartesian product row explosion. The database joins all the tables together, returning N*M rows for each parent, which uses significant memory and slows down query execution when we load all records (e.g. `.all()`).
+**Action:** When eagerly loading multiple one-to-many relationships (collections) in SQLAlchemy, use `selectinload()` rather than `joinedload()` to prevent severe Cartesian product (row explosion) performance issues.
