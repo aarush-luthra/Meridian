@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
@@ -24,7 +24,8 @@ def analytics_dashboard(
 ) -> AnalyticsDashboard:
     inventory = inventory_overview(db)
 
-    suppliers = db.query(Supplier).options(joinedload(Supplier.raw_material_lots).joinedload(RawMaterialLot.qc_results)).all()
+    # ⚡ Bolt: Optimizing performance to avoid Cartesian products by using selectinload for 1-to-many collections.
+    suppliers = db.query(Supplier).options(selectinload(Supplier.raw_material_lots).selectinload(RawMaterialLot.qc_results)).all()
     supplier_quality_scores = []
     for supplier in suppliers:
         qc_results = [result for lot in supplier.raw_material_lots for result in lot.qc_results]
@@ -38,7 +39,8 @@ def analytics_dashboard(
             }
         )
 
-    batches = db.query(ProductionBatch).options(joinedload(ProductionBatch.materials)).all()
+    # ⚡ Bolt: Optimizing performance by using selectinload to prevent Cartesian explosions on materials.
+    batches = db.query(ProductionBatch).options(selectinload(ProductionBatch.materials)).all()
     batch_yield_analysis = []
     for batch in batches:
         input_quantity = sum(float(item.quantity_used) for item in batch.materials)
