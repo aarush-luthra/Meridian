@@ -17,7 +17,9 @@ class ProductionBatch(Base):
     product_name: Mapped[str] = mapped_column(String(255), index=True)
     quantity_produced: Mapped[float] = mapped_column(Numeric(12, 2))
     unit: Mapped[str] = mapped_column(String(32), default="kg")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now
+    )
 
     materials = relationship(
         "ProductionBatchMaterial",
@@ -35,7 +37,9 @@ class ProductionBatch(Base):
 class ProductionBatchMaterial(Base):
     __tablename__ = "production_batch_materials"
     __table_args__ = (
-        UniqueConstraint("production_batch_id", "raw_material_lot_id", name="uq_batch_material"),
+        UniqueConstraint(
+            "production_batch_id", "raw_material_lot_id", name="uq_batch_material"
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

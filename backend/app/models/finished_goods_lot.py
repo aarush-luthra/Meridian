@@ -21,8 +21,14 @@ class FinishedGoodsLot(Base):
     packaged_on: Mapped[date] = mapped_column(Date())
     quantity_available: Mapped[float] = mapped_column(Numeric(12, 2))
     unit: Mapped[str] = mapped_column(String(32))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now
+    )
 
-    production_batch = relationship("ProductionBatch", back_populates="finished_goods_lot")
-    dispatches = relationship("Dispatch", back_populates="finished_goods_lot", cascade="all, delete-orphan")
+    production_batch = relationship(
+        "ProductionBatch", back_populates="finished_goods_lot"
+    )
+    dispatches = relationship(
+        "Dispatch", back_populates="finished_goods_lot", cascade="all, delete-orphan"
+    )
     waste_events = relationship("WasteEvent", back_populates="finished_goods_lot")
